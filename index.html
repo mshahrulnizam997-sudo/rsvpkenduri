@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kenduri RSVP</title>
+<style>
+  :root {
+    --bg: #f6f8f6;
+    --card: #ffffff;
+    --ink: #24312a;
+    --muted: #6b7a70;
+    --accent: #2e7d5b;
+    --accent-soft: #e3f2ea;
+    --yes: #2e7d5b;
+    --no: #b3563c;
+    --border: #dfe6e1;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    padding: 16px;
+  }
+
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  header {
+    text-align: center;
+    padding: 8px 0 4px;
+  }
+  header h1 {
+    font-size: 1.6rem;
+    color: var(--accent);
+    letter-spacing: 0.3px;
+  }
+  header p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 4px;
+  }
+
+  section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+
+  section h2 {
+    font-size: 1.05rem;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  section h2 .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* Form */
+  label.field-label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin: 10px 0 4px;
+  }
+
+  input[type="text"],
+  input[type="number"] {
+    width: 100%;
+    padding: 11px 12px;
+    font-size: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fbfdfb;
+    color: var(--ink);
+  }
+  input:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: var(--accent);
+  }
+
+  .radio-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .radio-row label {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fbfdfb;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .radio-row label:has(input:checked) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .radio-row input { accent-color: var(--accent); }
+
+  button {
+    width: 100%;
+    margin-top: 14px;
+    padding: 12px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--accent);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  button:hover { background: #266a4c; }
+  button:active { transform: translateY(1px); }
+
+  .msg {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    padding: 10px 12px;
+    border-radius: 10px;
+    display: none;
+  }
+  .msg.error {
+    display: block;
+    background: #fdeeea;
+    color: var(--no);
+    border: 1px solid #f2cfc4;
+  }
+  .msg.success {
+    display: block;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid #c4e3d2;
+  }
+
+  /* Guest list */
+  ul.guest-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  ul.guest-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fbfdfb;
+    flex-wrap: wrap;
+  }
+  .guest-name { font-weight: 600; flex: 1 1 150px; }
+  .badge {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .badge.yes { background: var(--accent-soft); color: var(--yes); }
+  .badge.no  { background: #fdeeea; color: var(--no); }
+  .pax { font-size: 0.88rem; color: var(--muted); white-space: nowrap; }
+
+  /* Summary */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    text-align: center;
+  }
+  .stat {
+    background: #fbfdfb;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 8px;
+  }
+  .stat .value {
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .stat .label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .stat.hadir .value { color: var(--yes); }
+  .stat.tidak .value { color: var(--no); }
+
+  .bar-wrap {
+    margin-top: 14px;
+  }
+  .bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+    color: var(--muted);
+  }
+  .bar {
+    height: 12px;
+    border-radius: 999px;
+    background: #f0e7e2;
+    overflow: hidden;
+    display: flex;
+  }
+  .bar .seg-yes { background: var(--yes); }
+  .bar .seg-no  { background: var(--no); }
+  .bar-label .t-yes { color: var(--yes); font-weight: 700; }
+  .bar-label .t-no  { color: var(--no);  font-weight: 700; }
+
+  footer {
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--muted);
+    padding: 4px 0 12px;
+  }
+
+  @media (max-width: 480px) {
+    body { padding: 12px; }
+    header h1 { font-size: 1.35rem; }
+    section { padding: 14px; }
+    .stats { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat .value { font-size: 1.4rem; }
+    .guest-name { flex-basis: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Kenduri RSVP</h1>
+    <p>Balas jemputan &amp; semak jumlah tetamu yang hadir</p>
+  </header>
+
+  <!-- SECTION 1: RSVP FORM -->
+  <section aria-labelledby="sec-form">
+    <h2 id="sec-form"><span class="num">1</span> Balas Jemputan (RSVP)</h2>
+    <form id="rsvpForm" novalidate>
+      <label class="field-label" for="guestName">Nama anda</label>
+      <input type="text" id="guestName" name="guestName" placeholder="Contoh: Aina binti Hassan" autocomplete="off">
+
+      <label class="field-label">Anda hadir?</label>
+      <div class="radio-row">
+        <label><input type="radio" name="attendance" value="yes" checked> Ya, saya hadir</label>
+        <label><input type="radio" name="attendance" value="no"> Tidak, tak dapat</label>
+      </div>
+
+      <label class="field-label" for="pax">Bilangan orang yang datang (termasuk anda)</label>
+      <input type="number" id="pax" name="pax" inputmode="numeric" min="0" max="20" placeholder="Contoh: 3">
+
+      <button type="submit">Hantar Balasan</button>
+      <div class="msg" id="formMsg" role="alert" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <!-- SECTION 2: GUEST REPLIES -->
+  <section aria-labelledby="sec-list">
+    <h2 id="sec-list"><span class="num">2</span> Balasan Tetamu</h2>
+    <ul class="guest-list" id="guestList"></ul>
+  </section>
+
+  <!-- SECTION 3: HEADCOUNT SUMMARY -->
+  <section aria-labelledby="sec-summary">
+    <h2 id="sec-summary"><span class="num">3</span> Ringkasan Kehadiran</h2>
+    <div class="stats">
+      <div class="stat">
+        <div class="value" id="statYesCount">0</div>
+        <div class="label">Balasan "Hadir"</div>
+      </div>
+      <div class="stat hadir">
+        <div class="value" id="statTotalPax">0</div>
+        <div class="label">Jumlah orang datang</div>
+      </div>
+      <div class="stat tidak">
+        <div class="value" id="statNoCount">0</div>
+        <div class="label">Balasan "Tak Hadir"</div>
+      </div>
+    </div>
+    <div class="bar-wrap">
+      <div class="bar-label">
+        <span>Hadir: <span class="t-yes" id="barYes">0</span></span>
+        <span>Tak hadir: <span class="t-no" id="barNo">0</span></span>
+      </div>
+      <div class="bar">
+        <div class="seg-yes" id="segYes" style="width:0%"></div>
+        <div class="seg-no" id="segNo" style="width:0%"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>Data contoh sahaja — tiada data disimpan, semuanya hilang bila tutup halaman.</footer>
+</div>
+
+<script>
+  // ---- Sample data (contoh, dibina sendiri) ----
+  var replies = [
+    { name: "Ahmad Faizal bin Osman", coming: true,  pax: 4 },
+    { name: "Puan Aisyah binti Rahman", coming: false, pax: 0 },
+    { name: "Rajesh Kumar a/l Selvam", coming: true,  pax: 2 }
+  ];
+
+  // ---- Elements ----
+  var form = document.getElementById("rsvpForm");
+  var nameInput = document.getElementById("guestName");
+  var paxInput = document.getElementById("pax");
+  var msgBox = document.getElementById("formMsg");
+  var guestList = document.getElementById("guestList");
+
+  // ---- Render guest list ----
+  function renderList() {
+    guestList.innerHTML = "";
+    replies.forEach(function (r) {
+      var li = document.createElement("li");
+
+      var nameSpan = document.createElement("span");
+      nameSpan.className = "guest-name";
+      nameSpan.textContent = r.name;
+
+      var badge = document.createElement("span");
+      badge.className = "badge " + (r.coming ? "yes" : "no");
+      badge.textContent = r.coming ? "Hadir" : "Tak Hadir";
+
+      var pax = document.createElement("span");
+      pax.className = "pax";
+      pax.textContent = r.coming ? (r.pax + " orang") : "—";
+
+      li.appendChild(nameSpan);
+      li.appendChild(badge);
+      li.appendChild(pax);
+      guestList.appendChild(li);
+    });
+  }
+
+  // ---- Render summary ----
+  function renderSummary() {
+    var yesCount = 0, noCount = 0, totalPax = 0;
+    replies.forEach(function (r) {
+      if (r.coming) { yesCount++; totalPax += r.pax; }
+      else { noCount++; }
+    });
+
+    document.getElementById("statYesCount").textContent = yesCount;
+    document.getElementById("statTotalPax").textContent = totalPax;
+    document.getElementById("statNoCount").textContent = noCount;
+    document.getElementById("barYes").textContent = yesCount;
+    document.getElementById("barNo").textContent = noCount;
+
+    var total = yesCount + noCount;
+    var yesPct = total > 0 ? (yesCount / total) * 100 : 0;
+    document.getElementById("segYes").style.width = yesPct + "%";
+    document.getElementById("segNo").style.width = (100 - yesPct) + "%";
+  }
+
+  function renderAll() { renderList(); renderSummary(); }
+
+  // ---- Validation + submit ----
+  function showMessage(type, text) {
+    msgBox.className = "msg " + type;
+    msgBox.textContent = text;
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    var name = nameInput.value.trim();
+    var paxRaw = paxInput.value.trim();
+    var coming = document.querySelector('input[name="attendance"]:checked').value === "yes";
+    var pax = Number(paxRaw);
+
+    // Validation: nama kosong
+    if (name === "") {
+      showMessage("error", "Sila isi nama anda dulu.");
+      nameInput.focus();
+      return;
+    }
+
+    // Validation: nombor kosong / tak sah
+    if (paxRaw === "" || !Number.isInteger(pax) || pax < 0 || pax > 20) {
+      showMessage("error", "Bilangan orang tak sah — sila masuk nombor bulat antara 0 hingga 20.");
+      paxInput.focus();
+      return;
+    }
+
+    // Kalau hadir, kena sekurang-kurangnya 1 orang
+    if (coming && pax < 1) {
+      showMessage("error", "Kalau anda hadir, bilangan orang mesti sekurang-kurangnya 1.");
+      paxInput.focus();
+      return;
+    }
+
+    // Add reply & update instantly
+    replies.push({ name: name, coming: coming, pax: coming ? pax : 0 });
+    renderAll();
+
+    showMessage("success", "Terima kasih, " + name + "! Balasan anda dah direkodkan.");
+    form.reset();
+    document.querySelector('input[name="attendance"][value="yes"]').checked = true;
+  });
+
+  // ---- Init ----
+  renderAll();
+</script>
+</body>
+</html>
